@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workshop Survey — 33 Responses</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@700;900&display=swap');
+
+  :root {
+    --black: #0A0A0A;
+    --white: #FFFFFF;
+    --off: #F5F4F0;
+    --red: #E03C28;
+    --gray: #3A3A3A;
+    --mid: #888888;
+    --light: #DEDEDE;
+    --display: 'Unbounded', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--off);
+    font-family: var(--mono);
+    color: var(--black);
+    min-height: 100vh;
+    padding: 32px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 3px solid var(--black);
+  }
+  .header-left h1 {
+    font-family: var(--display); font-weight: 900;
+    font-size: clamp(22px, 3.5vw, 44px);
+    line-height: 0.95; color: var(--black);
+  }
+  .header-left h1 em {
+    font-style: normal; color: var(--red);
+  }
+  .header-meta {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--mid); letter-spacing: 2px;
+    margin-top: 8px;
+  }
+  .header-right {
+    text-align: right;
+  }
+  .big-n {
+    font-family: var(--display); font-weight: 900;
+    font-size: clamp(48px, 7vw, 80px);
+    line-height: 1; color: var(--black);
+  }
+  .big-n-label {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--mid); letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+  }
+
+  /* ── CARD BASE ── */
+  .card {
+    background: var(--white);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card.dark { background: var(--black); }
+  .card.off { background: var(--off); border: 1px solid var(--light); }
+  .card.red { background: var(--red); }
+
+  .card-label {
+    font-family: var(--mono); font-size: 9px; font-weight: 700;
+    letter-spacing: 3px; text-transform: uppercase; color: var(--mid);
+  }
+  .card.dark .card-label { color: rgba(255,255,255,0.4); }
+  .card.red .card-label { color: rgba(255,255,255,0.6); }
+
+  .card-title {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(13px, 1.6vw, 18px);
+    line-height: 1.15; color: var(--black);
+  }
+  .card.dark .card-title { color: var(--white); }
+  .card.red .card-title { color: var(--white); }
+
+  /* ── CHART WRAPPERS ── */
+  .chart-wrap {
+    flex: 1; position: relative; min-height: 0;
+  }
+
+  /* ── SPAN HELPERS ── */
+  .col-3 { grid-column: span 3; }
+  .col-4 { grid-column: span 4; }
+  .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
+  .col-7 { grid-column: span 7; }
+  .col-8 { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+
+  /* ── BIG STAT CARD ── */
+  .stat-cards {
+    display: flex; flex-direction: column; gap: 0; flex: 1;
+  }
+  .stat-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    flex: 1;
+  }
+  .stat-item:last-child { border-bottom: none; }
+  .stat-num {
+    font-family: var(--display); font-weight: 900;
+    font-size: clamp(40px, 4.5vw, 56px);
+    line-height: 1; color: var(--white);
+    min-width: 64px; flex-shrink: 0;
+  }
+  .stat-num.red { color: var(--red); }
+  .stat-desc {
+    font-family: var(--mono); font-size: clamp(10px, 1vw, 12px);
+    color: rgba(255,255,255,0.5); line-height: 1.5;
+  }
+
+  /* ── DISCIPLINE SPLIT ── */
+  .discipline-split {
+    display: flex; flex: 1; gap: 6px;
+  }
+  .disc-block {
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 14px 12px;
+  }
+  .disc-block.id { background: var(--black); flex: 8; }
+  .disc-block.ud { background: var(--gray); flex: 5; }
+  .disc-pct {
+    font-family: var(--display); font-weight: 900;
+    font-size: clamp(28px, 3.5vw, 48px);
+    color: var(--white); line-height: 1;
+  }
+  .disc-name {
+    font-family: var(--mono); font-size: 10px;
+    color: rgba(255,255,255,0.55); margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* ── USAGE LEVEL DOTS ── */
+  .usage-rows {
+    display: flex; flex-direction: column; gap: 0; flex: 1;
+    overflow: hidden;
+  }
+  .usage-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--light);
+    flex: 1;
+  }
+  .usage-row:last-child { border-bottom: none; }
+  .usage-label {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--gray); width: 110px; flex-shrink: 0; line-height: 1.3;
+  }
+  .usage-dots {
+    display: flex; gap: 3px; align-items: center; flex-wrap: wrap; flex: 1;
+  }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--black); flex-shrink: 0;
+  }
+  .dot.empty { background: var(--light); }
+  .usage-count {
+    font-family: var(--display); font-weight: 700;
+    font-size: 14px; color: var(--black);
+    min-width: 20px; text-align: right; flex-shrink: 0;
+  }
+
+  /* ── USE CASES TAG CLOUD ── */
+  .tag-cloud {
+    display: flex; flex-wrap: wrap; gap: 8px; flex: 1; align-content: flex-start;
+  }
+  .use-tag {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    border: 2px solid var(--black);
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: var(--black); letter-spacing: 1px;
+  }
+  .use-tag .tag-n {
+    font-family: var(--display); font-weight: 900;
+    font-size: 18px; color: var(--red);
+  }
+
+  /* ── QUOTE CARDS ── */
+  .quotes-grid {
+    display: flex; flex-direction: column; gap: 10px; flex: 1;
+  }
+  .quote-item {
+    padding: 12px 14px;
+    border-left: 4px solid var(--black);
+    background: var(--off);
+  }
+  .quote-text {
+    font-family: var(--mono); font-size: clamp(10px, 1vw, 12px);
+    line-height: 1.6; color: var(--gray); font-style: italic;
+  }
+  .quote-who {
+    font-family: var(--mono); font-size: 9px;
+    color: var(--mid); margin-top: 6px; letter-spacing: 2px;
+  }
+
+  /* ── CODING COMFORT ── */
+  .comfort-rows { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .comfort-row { display: flex; align-items: center; gap: 10px; }
+  .comfort-label {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--gray); width: 130px; flex-shrink: 0; line-height: 1.3;
+  }
+  .comfort-track {
+    flex: 1; height: 24px; background: var(--off);
+    display: flex; align-items: center; gap: 0;
+    overflow: hidden;
+  }
+  .comfort-fill {
+    height: 100%; background: var(--black);
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 6px; min-width: 24px;
+    transition: width 0.4s ease;
+  }
+  .comfort-fill.gray { background: var(--gray); }
+  .comfort-fill.light { background: var(--light); }
+  .comfort-n {
+    font-family: var(--display); font-weight: 700;
+    font-size: 12px; color: var(--white);
+  }
+
+  /* ── SENTIMENT RING ── */
+  .sentiment-wrap {
+    display: flex; align-items: center; gap: 20px; flex: 1;
+  }
+  .sentiment-chart-wrap {
+    width: 120px; height: 120px; flex-shrink: 0; position: relative;
+  }
+  .sentiment-labels { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .sent-item {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sent-dot {
+    width: 10px; height: 10px; flex-shrink: 0;
+  }
+  .sent-text {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--gray); line-height: 1.3;
+  }
+  .sent-text strong {
+    color: var(--black); font-weight: 700;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 16px; padding-top: 12px;
+    border-top: 1px solid var(--light);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer span {
+    font-family: var(--mono); font-size: 9px;
+    color: var(--light); letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>AI AS COLLABORATOR<br><em>WORKSHOP SURVEY</em></h1>
+    <div class="header-meta">NID · INFORMATION & UNIVERSAL DESIGN · MAR 2026</div>
+  </div>
+  <div class="header-right">
+    <div class="big-n">33</div>
+    <div class="big-n-label">responses</div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid">
+
+  <!-- 1. DISCIPLINE SPLIT — col 4 -->
+  <div class="card col-4" style="min-height:200px;">
+    <div class="card-label">Discipline</div>
+    <div class="card-title">Who's in the room</div>
+    <div class="discipline-split">
+      <div class="disc-block id" style="flex:13">
+        <div class="disc-pct">13</div>
+        <div class="disc-name">INFO<br>DESIGN</div>
+      </div>
+      <div class="disc-block" style="flex:8;background:var(--gray);display:flex;flex-direction:column;justify-content:flex-end;padding:14px 10px;">
+        <div class="disc-pct">8</div>
+        <div class="disc-name">INTERACTION<br>DESIGN</div>
+      </div>
+      <div class="disc-block" style="flex:6;background:#555;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 10px;">
+        <div class="disc-pct">6</div>
+        <div class="disc-name">RETAIL<br>EXPERIENCE</div>
+      </div>
+      <div class="disc-block ud" style="flex:5">
+        <div class="disc-pct">5</div>
+        <div class="disc-name">UNIVERSAL<br>DESIGN</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. AI USAGE LEVEL — col 4 -->
+  <div class="card col-4">
+    <div class="card-label">Current AI Engagement</div>
+    <div class="card-title">How actively are you using AI?</div>
+    <div class="usage-rows">
+      <div class="usage-row">
+        <div class="usage-label">Actively using in projects</div>
+        <div class="usage-dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div>
+        </div>
+        <div class="usage-count">25</div>
+      </div>
+      <div class="usage-row">
+        <div class="usage-label">Experimenting occasionally</div>
+        <div class="usage-dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div>
+        </div>
+        <div class="usage-count">4</div>
+      </div>
+      <div class="usage-row">
+        <div class="usage-label">Curious but unsure</div>
+        <div class="usage-dots">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div><div class="dot empty"></div>
+          <div class="dot empty"></div>
+        </div>
+        <div class="usage-count">4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. CODING COMFORT — col 4 -->
+  <div class="card col-4">
+    <div class="card-label">Coding Comfort Level</div>
+    <div class="card-title">Where everyone's starting from</div>
+    <div class="comfort-rows">
+      <div class="comfort-row">
+        <div class="comfort-label">No coding experience</div>
+        <div class="comfort-track">
+          <div class="comfort-fill" style="width:36.4%"><span class="comfort-n">12</span></div>
+        </div>
+      </div>
+      <div class="comfort-row">
+        <div class="comfort-label">Comfortable — small projects</div>
+        <div class="comfort-track">
+          <div class="comfort-fill gray" style="width:24.2%"><span class="comfort-n">8</span></div>
+        </div>
+      </div>
+      <div class="comfort-row">
+        <div class="comfort-label">Basic HTML / CSS</div>
+        <div class="comfort-track">
+          <div class="comfort-fill gray" style="width:21.2%"><span class="comfort-n">7</span></div>
+        </div>
+      </div>
+      <div class="comfort-row">
+        <div class="comfort-label">Some JavaScript</div>
+        <div class="comfort-track">
+          <div class="comfort-fill light" style="width:15.2%"><span class="comfort-n" style="color:var(--gray)">5</span></div>
+        </div>
+      </div>
+      <div class="comfort-row">
+        <div class="comfort-label">Not specified</div>
+        <div class="comfort-track">
+          <div class="comfort-fill light" style="width:3%"><span class="comfort-n" style="color:var(--gray)">1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. USE CASES — col 5 -->
+  <div class="card col-5">
+    <div class="card-label">What they're using AI for</div>
+    <div class="card-title">AI use cases in practice</div>
+    <div class="tag-cloud">
+      <div class="use-tag"><span class="tag-n">33</span> Writing</div>
+      <div class="use-tag"><span class="tag-n">32</span> Image generation</div>
+      <div class="use-tag"><span class="tag-n">30</span> Research</div>
+      <div class="use-tag"><span class="tag-n">30</span> Coding</div>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--mid);margin-top:auto;">Writing is universal — all 33.<br>Image gen close behind at 32/33.</div>
+  </div>
+
+  <!-- 5. CHART: Use cases bar — col 7 -->
+  <div class="card col-7" style="min-height:220px;">
+    <div class="card-label">Survey Data</div>
+    <div class="card-title">AI use categories</div>
+    <div class="chart-wrap">
+      <canvas id="usecasesChart"></canvas>
+    </div>
+  </div>
+
+  <!-- 6. WANTS FROM WORKSHOP (key themes) — col 4 -->
+  <div class="card col-4">
+    <div class="card-label">Workshop Goals</div>
+    <div class="card-title">What participants want to learn</div>
+    <div class="chart-wrap" style="min-height:160px;">
+      <canvas id="goalsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- 7. STAT CALLOUTS — col 3 -->
+  <div class="card dark col-3">
+    <div class="card-label">By the numbers</div>
+    <div class="stat-cards">
+      <div class="stat-item" style="border-color:rgba(255,255,255,0.1)">
+        <div class="stat-num" style="color:var(--white)">76%</div>
+        <div class="stat-desc" style="color:rgba(255,255,255,0.5)">actively using AI in their projects right now</div>
+      </div>
+      <div class="stat-item" style="border-color:rgba(255,255,255,0.1)">
+        <div class="stat-num red">12</div>
+        <div class="stat-desc" style="color:rgba(255,255,255,0.5)">have never written a line of code</div>
+      </div>
+      <div class="stat-item" style="border-color:rgba(255,255,255,0.1)">
+        <div class="stat-num" style="color:var(--white)">8</div>
+        <div class="stat-desc" style="color:rgba(255,255,255,0.5)">already comfortable building small projects with AI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. CODING COMFORT STACKED — col 5 -->
+  <div class="card col-5">
+    <div class="card-label">Coding Comfort Distribution</div>
+    <div class="card-title">Where the room is starting from</div>
+    <!-- Stacked bar -->
+    <div style="display:flex;height:32px;width:100%;overflow:hidden;gap:2px;margin-top:4px;">
+      <div style="flex:12;background:var(--black);display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:var(--display);font-weight:900;font-size:13px;color:var(--white);">12</span>
+      </div>
+      <div style="flex:8;background:var(--gray);display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:var(--display);font-weight:900;font-size:13px;color:var(--white);">8</span>
+      </div>
+      <div style="flex:7;background:var(--mid);display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:var(--display);font-weight:900;font-size:13px;color:var(--white);">7</span>
+      </div>
+      <div style="flex:5;background:var(--light);display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:var(--display);font-weight:900;font-size:13px;color:var(--gray);">5</span>
+      </div>
+      <div style="flex:1;background:#f0ede8;display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:var(--display);font-weight:900;font-size:11px;color:var(--mid);">1</span>
+      </div>
+    </div>
+    <!-- Legend -->
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;flex:1;justify-content:center;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:12px;height:12px;background:var(--black);flex-shrink:0;"></div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--gray);">No coding experience — <strong style="color:var(--black)">12</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:12px;height:12px;background:var(--gray);flex-shrink:0;"></div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--gray);">Comfortable with small projects — <strong style="color:var(--black)">8</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:12px;height:12px;background:var(--mid);flex-shrink:0;"></div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--gray);">Basic HTML / CSS — <strong style="color:var(--black)">7</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:12px;height:12px;background:var(--light);flex-shrink:0;"></div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--gray);">Some JavaScript — <strong style="color:var(--black)">5</strong></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:12px;height:12px;background:#f0ede8;border:1px solid var(--light);flex-shrink:0;"></div>
+        <span style="font-family:var(--mono);font-size:10px;color:var(--gray);">Not specified — <strong style="color:var(--black)">1</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. SELECTED QUOTES — col 12 -->
+  <div class="card off col-12">
+    <div class="card-label">In their own words — selected responses</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;">
+      <div class="quote-item">
+        <div class="quote-text">"There's so much that can be done with AI — that makes it overwhelming and like a lot to catch up."</div>
+        <div class="quote-who">INFORMATION DESIGN · ACTIVELY USING</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">"I think with AI in place we increasingly see the role of designers shift from form-givers to constraint-setters."</div>
+        <div class="quote-who">INFORMATION DESIGN · EXPERIMENTING</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">"AI is inevitable in design now. But using it as a tool is better than using it as the only source."</div>
+        <div class="quote-who">INFORMATION DESIGN · ACTIVELY USING</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">"I worry about how AI is affecting our ability to think critically and reflect — which is mainly through writing and being honest with ourselves."</div>
+        <div class="quote-who">INFORMATION DESIGN · ACTIVELY USING</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">"AI is empowering; it helps a lot, but only if the fundamentals and foundation are clear."</div>
+        <div class="quote-who">UNIVERSAL DESIGN · ACTIVELY USING</div>
+      </div>
+      <div class="quote-item">
+        <div class="quote-text">"It speeds up the work, and does tedious tasks for me so that I focus on tasks that require thinking. I take it as my partner."</div>
+        <div class="quote-who">UNIVERSAL DESIGN · ACTIVELY USING</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .grid -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>NID WORKSHOP · AI AS COLLABORATOR · 04–05 MAR 2026</span>
+  <span>33 RESPONDENTS · ID + UD + IxD + DRE</span>
+</div>
+
+<script>
+  const MONO = "'Space Mono', monospace";
+  const C = {
+    black: '#0A0A0A', gray: '#3A3A3A', mid: '#888', light: '#DEDEDE',
+    red: '#E03C28', white: '#FFFFFF', off: '#F5F4F0'
+  };
+
+  Chart.defaults.font.family = MONO;
+
+  // ── USE CASES BAR ──
+  new Chart(document.getElementById('usecasesChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Writing', 'Image Gen', 'Research', 'Coding'],
+      datasets: [{
+        data: [33, 32, 30, 30],
+        backgroundColor: [C.black, C.gray, C.gray, C.gray],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.parsed.y + ' of 33' } }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { color: C.gray, font: { family: MONO, size: 11 }, maxRotation: 0 },
+          border: { color: C.light }
+        },
+        y: {
+          max: 33, min: 26,
+          grid: { color: '#eee' },
+          ticks: {
+            color: C.mid, font: { family: MONO, size: 10 },
+            stepSize: 1, callback: v => v
+          },
+          border: { display: false }
+        }
+      }
+    }
+  });
+
+  // ── GOALS HORIZONTAL BAR ──
+  new Chart(document.getElementById('goalsChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Learn to build / code', 'Better prompting', 'Motion / animation', 'AI workflows', 'Industry use of AI'],
+      datasets: [{
+        data: [14, 9, 4, 4, 3],
+        backgroundColor: [C.black, C.gray, C.gray, C.gray, C.light],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.parsed.x + ' mentions' } }
+      },
+      scales: {
+        x: {
+          max: 16,
+          grid: { color: '#eee' },
+          ticks: { color: C.mid, font: { family: MONO, size: 9 }, stepSize: 2 },
+          border: { display: false }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: C.gray, font: { family: MONO, size: 10 }, maxRotation: 0 },
+          border: { color: C.light }
+        }
+      }
+    }
+  });
+
+  // (coding comfort is now rendered as HTML stacked bar — no chart needed)
+</script>
+</body>
+</html>
